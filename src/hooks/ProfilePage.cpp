@@ -10,34 +10,10 @@ class $modify(MyProfilePage, ProfilePage) {
         bool hasLoaded = false;
     };
 
-    void toggleShip(CCObject* sender) {
-        ProfilePage::toggleShip(sender);
-
-        auto ship = static_cast<SimplePlayer*>(static_cast<CCMenuItemSprite*>(sender)->getNormalImage());
-        auto GM = GameManager::get();
-
-        if (SDI_GET_VALUE(bool, "2pselected", false)) {
-            switch (sender->getTag()) {
-                case 1:
-                    ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "ship", 1), IconType::Ship);
-                    break;
-                case 8:
-                    ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "jetpack", 1), IconType::Jetpack);
-                    break;
-            }
-        } else {
-            switch (sender->getTag()) {
-                case 1:
-                    ship->updatePlayerFrame(GM->getPlayerShip(), IconType::Ship);
-                    break;
-                case 8:
-                    ship->updatePlayerFrame(GM->getPlayerJetpack(), IconType::Jetpack);
-                    break;
-            }
-        }
-    }
+    // NOTE: ProfilePage::toggleShip no longer exists in GD 2.2091, so the old hook was removed.
 
     SimplePlayer* getPlayer(CCNode* node) {
+        if (!node) return nullptr;
         return findFirstChildRecursive<SimplePlayer>(node, [](auto) { return true; });
     }
 
@@ -45,10 +21,14 @@ class $modify(MyProfilePage, ProfilePage) {
         auto GM = GameManager::get();
 
         auto menu = m_mainLayer->getChildByID("player-menu");
+        if (!menu) return;
 
-        auto shipType = (IconType)menu->getChildByID("player-ship")->getTag();
+        auto shipNode = menu->getChildByID("player-ship");
+        if (!shipNode) return;
+
+        auto shipType = (IconType)shipNode->getTag();
         auto cube = getPlayer(menu->getChildByID("player-icon"));
-        auto ship = getPlayer(menu->getChildByID("player-ship"));
+        auto ship = getPlayer(shipNode);
         auto ball = getPlayer(menu->getChildByID("player-ball"));
         auto ufo = getPlayer(menu->getChildByID("player-ufo"));
         auto wave = getPlayer(menu->getChildByID("player-wave"));
@@ -56,6 +36,8 @@ class $modify(MyProfilePage, ProfilePage) {
         auto spider = getPlayer(menu->getChildByID("player-spider"));
         auto swing = getPlayer(menu->getChildByID("player-swing"));
         auto jetpack = menu->getChildByID("player-jetpack") ? getPlayer(menu->getChildByID("player-jetpack")) : nullptr;
+
+        if (!cube || !ship || !ball || !ufo || !wave || !robot || !spider || !swing) return;
 
         if (static_cast<CCMenuItemToggler*>(sender)->isOn()) {
             SDI_SET_VALUE(bool, "2pselected", false);
